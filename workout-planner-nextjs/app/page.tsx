@@ -1,19 +1,71 @@
 'use client';
 
 import { useState } from 'react';
+import { useSession, signIn } from 'next-auth/react';
+import Link from 'next/link';
 import WorkoutForm from '@/components/WorkoutForm';
 import WorkoutResult from '@/components/WorkoutResult';
 import { Sparkles, Heart, Zap } from 'lucide-react';
 
-export default function Home() {
-  const [workoutPlan, setWorkoutPlan] = useState<string>('');
+interface WorkoutData {
+  workoutPlan: string;
+  workoutId?: string;
+  request: any;
+}
 
-  const handleWorkoutGenerated = (plan: string) => {
-    setWorkoutPlan(plan);
+export default function Home() {
+  const { data: session, status } = useSession();
+  const [workoutData, setWorkoutData] = useState<WorkoutData | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleWorkoutGenerated = (data: WorkoutData) => {
+    setWorkoutData(data);
+  };
+
+  const handleNewWorkout = () => {
+    setWorkoutData(null);
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Navigation */}
+      <nav className="bg-white shadow-sm border-b">
+        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+          <Link href="/" className="flex items-center space-x-2">
+            <span className="text-2xl">💪</span>
+            <span className="text-xl font-bold text-gray-900">AI Workout</span>
+          </Link>
+
+          <div className="flex items-center space-x-4">
+            {session ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="text-gray-600 hover:text-gray-900 font-medium"
+                >
+                  Dashboard
+                </Link>
+                <div className="flex items-center space-x-2">
+                  <img
+                    src={session.user?.image || '/default-avatar.png'}
+                    alt={session.user?.name || 'User'}
+                    className="w-8 h-8 rounded-full"
+                  />
+                  <span className="text-sm text-gray-700">{session.user?.name}</span>
+                </div>
+              </>
+            ) : (
+              <button
+                onClick={() => signIn('google')}
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Sign In
+              </button>
+            )}
+          </div>
+        </div>
+      </nav>
+
       {/* Hero Section */}
       <div className="fitness-hero relative h-64 flex items-center justify-center">
         <div className="absolute inset-0 bg-black bg-opacity-50"></div>
@@ -28,37 +80,61 @@ export default function Home() {
             <Sparkles className="w-4 h-4" />
             <span>Powered by Groq AI - Fast & Free</span>
           </div>
+
+          {session && (
+            <div className="mt-4 inline-flex items-center px-4 py-2 bg-green-100 bg-opacity-90 text-green-800 rounded-full text-sm">
+              ✅ Signed in as {session.user?.name}
+            </div>
+          )}
         </div>
       </div>
 
       {/* Main Content */}
       <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left Column - Form */}
-          <div>
-            <div className="mb-6">
-              <h3 className="text-2xl font-bold text-gray-800 mb-2">
-                Tạo Kế Hoạch Tập Luyện
-              </h3>
-              <p className="text-gray-600">
-                Điền thông tin bên dưới để AI tạo kế hoạch tập luyện phù hợp với bạn
-              </p>
-            </div>
-            <WorkoutForm onWorkoutGenerated={handleWorkoutGenerated} />
-          </div>
+        <div className="max-w-4xl mx-auto">
+          {!workoutData ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Left Column - Form */}
+              <div>
+                <div className="mb-6">
+                  <h3 className="text-2xl font-bold text-gray-800 mb-2">
+                    Tạo Kế Hoạch Tập Luyện
+                  </h3>
+                  <p className="text-gray-600">
+                    Điền thông tin bên dưới để AI tạo kế hoạch tập luyện phù hợp với bạn
+                  </p>
+                </div>
+                <WorkoutForm
+                  onWorkoutGenerated={handleWorkoutGenerated}
+                  isLoading={isLoading}
+                  setIsLoading={setIsLoading}
+                />
+              </div>
 
-          {/* Right Column - Result */}
-          <div>
-            <div className="mb-6">
-              <h3 className="text-2xl font-bold text-gray-800 mb-2">
-                Kế Hoạch Của Bạn
-              </h3>
-              <p className="text-gray-600">
-                Kế hoạch tập luyện được tạo bởi AI sẽ hiển thị ở đây
-              </p>
+              {/* Right Column - Info */}
+              <div>
+                <div className="mb-6">
+                  <h3 className="text-2xl font-bold text-gray-800 mb-2">
+                    Kế Hoạch Của Bạn
+                  </h3>
+                  <p className="text-gray-600">
+                    Kế hoạch tập luyện được tạo bởi AI sẽ hiển thị ở đây
+                  </p>
+                </div>
+                <div className="bg-white rounded-lg p-6 shadow-lg border border-gray-200">
+                  <div className="text-center text-gray-500">
+                    <div className="text-6xl mb-4">🏋️‍♂️</div>
+                    <p>Điền form bên trái để bắt đầu tạo workout plan!</p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <WorkoutResult workoutPlan={workoutPlan} />
-          </div>
+          ) : (
+            <WorkoutResult
+              workoutData={workoutData}
+              onNewWorkout={handleNewWorkout}
+            />
+          )}
         </div>
 
         {/* Features Section */}

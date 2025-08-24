@@ -4,11 +4,19 @@ import { useState } from 'react';
 import { Download, Copy, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-interface WorkoutResultProps {
+interface WorkoutData {
   workoutPlan: string;
+  workoutId?: string;
+  request: any;
 }
 
-export default function WorkoutResult({ workoutPlan }: WorkoutResultProps) {
+interface WorkoutResultProps {
+  workoutData: WorkoutData;
+  onNewWorkout: () => void;
+}
+
+export default function WorkoutResult({ workoutData, onNewWorkout }: WorkoutResultProps) {
+  const { workoutPlan, workoutId, request } = workoutData;
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -57,6 +65,12 @@ export default function WorkoutResult({ workoutPlan }: WorkoutResultProps) {
         </h3>
         <div className="flex gap-2">
           <button
+            onClick={onNewWorkout}
+            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+          >
+            ➕ New Workout
+          </button>
+          <button
             onClick={handleCopy}
             className={`
               flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all
@@ -87,6 +101,31 @@ export default function WorkoutResult({ workoutPlan }: WorkoutResultProps) {
           </button>
         </div>
       </div>
+
+      {/* Workout Summary */}
+      {request && (
+        <div className="px-6 py-4 bg-gray-50 border-b">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div className="flex items-center space-x-2">
+              <span className="font-medium text-gray-600">Body Parts:</span>
+              <span className="text-gray-800">{request.bodyParts?.join(', ')}</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <span className="font-medium text-gray-600">Days:</span>
+              <span className="text-gray-800">{request.days} days</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <span className="font-medium text-gray-600">Level:</span>
+              <span className="text-gray-800">{request.level}</span>
+            </div>
+          </div>
+          {workoutId && (
+            <div className="mt-2 text-xs text-gray-500">
+              Workout ID: {workoutId} • Saved to your account
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Content */}
       <div className="p-6">

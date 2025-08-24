@@ -4,8 +4,16 @@ import { useState } from 'react';
 import { Dumbbell, Clock, Target } from 'lucide-react';
 import toast from 'react-hot-toast';
 
+interface WorkoutData {
+  workoutPlan: string;
+  workoutId?: string;
+  request: any;
+}
+
 interface WorkoutFormProps {
-  onWorkoutGenerated: (workout: string) => void;
+  onWorkoutGenerated: (data: WorkoutData) => void;
+  isLoading: boolean;
+  setIsLoading: (loading: boolean) => void;
 }
 
 const BODY_PARTS = [
@@ -24,11 +32,10 @@ const LEVEL_OPTIONS = [
   { value: 'Expert', label: 'Chuyên nghiệp', color: 'bg-red-500' },
 ];
 
-export default function WorkoutForm({ onWorkoutGenerated }: WorkoutFormProps) {
+export default function WorkoutForm({ onWorkoutGenerated, isLoading, setIsLoading }: WorkoutFormProps) {
   const [selectedBodyParts, setSelectedBodyParts] = useState<string[]>([]);
   const [selectedDays, setSelectedDays] = useState<string>('3');
   const [selectedLevel, setSelectedLevel] = useState<string>('Beginner');
-  const [isLoading, setIsLoading] = useState(false);
 
   const handleBodyPartToggle = (bodyPart: string) => {
     setSelectedBodyParts(prev => 
@@ -67,7 +74,11 @@ export default function WorkoutForm({ onWorkoutGenerated }: WorkoutFormProps) {
         throw new Error(data.error || 'Lỗi khi tạo kế hoạch tập luyện');
       }
 
-      onWorkoutGenerated(data.workoutPlan);
+      onWorkoutGenerated({
+        workoutPlan: data.workoutPlan,
+        workoutId: data.workoutId,
+        request: data.request
+      });
       toast.success('Kế hoạch tập luyện đã được tạo thành công!');
       
     } catch (error) {

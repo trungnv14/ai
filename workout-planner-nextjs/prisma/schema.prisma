@@ -1,0 +1,129 @@
+// AI Workout Planner Database Schema
+// Supports premium features: user management, subscriptions, progress tracking
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// User model with subscription support
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String?
+  avatar       String?
+  subscription SubscriptionTier @default(FREE)
+  stripeCustomerId String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  // Relations
+  workouts     Workout[]
+  progress     Progress[]
+  achievements UserAchievement[]
+  nutritionPlans NutritionPlan[]
+
+  @@map("users")
+}
+
+// Workout model with enhanced features
+model Workout {
+  id          String    @id @default(cuid())
+  userId      String
+  title       String
+  bodyParts   String    // JSON array as string
+  days        String
+  level       String
+  content     String    // AI generated content
+  exercises   String?   // JSON structured exercise data
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+  rating      Int?      // 1-5 stars
+  notes       String?
+  duration    Int?      // minutes
+  calories    Int?      // estimated calories burned
+  difficulty  Int?      // 1-10 difficulty score
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("workouts")
+}
+
+// Progress tracking for analytics
+model Progress {
+  id           String   @id @default(cuid())
+  userId       String
+  date         DateTime @default(now())
+  weight       Float?
+  bodyFat      Float?
+  muscle       Float?
+  measurements String?  // JSON: chest, waist, arms, etc.
+  photos       String?  // JSON array of photo URLs
+  notes        String?
+  workoutCount Int      @default(0)
+  totalTime    Int      @default(0) // total minutes exercised
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("progress")
+}
+
+// Achievement system
+model Achievement {
+  id          String @id @default(cuid())
+  title       String
+  description String
+  icon        String
+  category    String // streak, strength, consistency, milestone
+  requirement Int    // target value to unlock
+  points      Int    // points awarded
+
+  users       UserAchievement[]
+
+  @@map("achievements")
+}
+
+// User achievements junction table
+model UserAchievement {
+  id            String    @id @default(cuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime  @default(now())
+  progress      Int       @default(0)
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+// Nutrition planning (Premium feature)
+model NutritionPlan {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  calories  Int
+  protein   Int
+  carbs     Int
+  fat       Int
+  meals     String   // JSON array of meals
+  createdAt DateTime @default(now())
+  isActive  Boolean  @default(false)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("nutrition_plans")
+}
+
+// Subscription tiers
+enum SubscriptionTier {
+  FREE
+  PREMIUM
+  PROFESSIONAL
+}
