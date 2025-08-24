@@ -20,6 +20,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'My Workouts', href: '/dashboard?tab=workouts', icon: '💪' },
     { name: 'Progress', href: '/dashboard?tab=progress', icon: '📈' },
     { name: 'Achievements', href: '/achievements', icon: '🏆' },
+    { name: 'Exercise Library', href: '/exercises', icon: '🎥' },
     { name: 'Nutrition', href: '/nutrition', icon: '🥗' },
     { name: 'Settings', href: '/settings', icon: '⚙️' },
   ]
@@ -132,7 +133,11 @@ function SidebarContent({ navigation, isPremium }: { navigation: any[], isPremiu
       {/* Navigation */}
       <nav className="flex-1 space-y-1 px-4 py-4">
         {navigation.map((item) => {
-          const isRestricted = (item.name === 'Progress' || item.name === 'Nutrition') && !isPremium
+          const isRestricted = (
+            (item.name === 'Progress' && !isPremium) ||
+            (item.name === 'Nutrition' && userSubscription !== 'PROFESSIONAL') ||
+            (item.name === 'Exercise Library' && userSubscription !== 'PROFESSIONAL')
+          )
           
           return (
             <Link

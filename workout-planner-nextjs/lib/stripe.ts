@@ -34,11 +34,12 @@ export const SUBSCRIPTION_PLANS = {
       'Achievement system',
       'Priority support'
     ],
-    limits: { 
+    limits: {
       workoutsPerMonth: -1,
       progressTracking: true,
       analytics: true,
-      nutritionPlanning: false
+      nutritionPlanning: false,
+      exerciseLibrary: false
     }
   },
   PROFESSIONAL: {
@@ -55,11 +56,13 @@ export const SUBSCRIPTION_PLANS = {
       'Export to PDF',
       'Priority support'
     ],
-    limits: { 
+    limits: {
       workoutsPerMonth: -1,
       progressTracking: true,
       analytics: true,
-      nutritionPlanning: true
+      nutritionPlanning: true,
+      exerciseLibrary: true,
+      aiFormAnalysis: true
     }
   }
 }
